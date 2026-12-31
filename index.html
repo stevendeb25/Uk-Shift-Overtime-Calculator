@@ -61,7 +61,7 @@
           UK Shift &amp; Overtime <span class="text-emerald-400">Calculator</span>
         </h1>
         <p class="mt-2 text-slate-400 text-sm sm:text-base max-w-xl">
-          Quickly check your gross pay, overtime boost, shift allowances, and rough take-home pay before payday.
+          Quickly check your gross pay, overtime boost, shift allowances, pension, student loan, and rough take-home pay before payday.
         </p>
       </div>
 
@@ -88,7 +88,7 @@
         </h2>
 
         <div class="space-y-5">
-          <!-- Pay Frequency -->
+          <!-- Pay Frequency (Weekly defaulted first) -->
           <div>
             <label for="payFrequency" class="block text-xs font-medium text-slate-300 mb-2">
               Pay Frequency
@@ -97,7 +97,7 @@
               id="payFrequency"
               class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
             >
-              <option value="weekly">Weekly (52 pay periods / yr)</option>
+              <option value="weekly" selected>Weekly (52 pay periods / yr)</option>
               <option value="fortnightly">Fortnightly (26 pay periods / yr)</option>
               <option value="4weekly">4-Weekly (13 pay periods / yr)</option>
               <option value="monthly">Monthly (12 pay periods / yr)</option>
@@ -228,6 +228,44 @@
           <!-- Divider -->
           <hr class="border-slate-800" />
 
+          <!-- Pension & Student Loan Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="pensionPct" class="block text-xs font-medium text-slate-300 mb-2">
+                Workplace Pension (%)
+              </label>
+              <div class="relative">
+                <input
+                  id="pensionPct"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.5"
+                  value="5"
+                  class="w-full rounded-xl bg-slate-950 border border-slate-700/80 pr-8 pl-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+                />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">%</span>
+              </div>
+              <span class="block text-[11px] text-slate-500 mt-1">Auto-enrolment default is 5%.</span>
+            </div>
+
+            <div>
+              <label for="studentLoanPlan" class="block text-xs font-medium text-slate-300 mb-2">
+                Student Loan Plan
+              </label>
+              <select
+                id="studentLoanPlan"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+              >
+                <option value="none" selected>None</option>
+                <option value="plan2">Plan 2 (9% over £28,470/yr)</option>
+                <option value="plan4">Plan 4 (9% over £32,745/yr)</option>
+                <option value="plan5">Plan 5 (9% over £25,000/yr)</option>
+                <option value="postgrad">Postgrad (6% over £21,000/yr)</option>
+              </select>
+            </div>
+          </div>
+
           <!-- Tax & NI Toggle -->
           <label class="flex items-start gap-3 cursor-pointer select-none group">
             <div class="relative flex items-center mt-0.5">
@@ -292,15 +330,15 @@
         <!-- Summary Breakdown Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
-            <p class="text-xs font-medium text-slate-400">Gross Pay (Before Tax)</p>
+            <p class="text-xs font-medium text-slate-400">Gross Pay (Before Deductions)</p>
             <p id="grossPayAmount" class="text-2xl font-bold text-white mt-1 tabular-nums">£0.00</p>
             <p id="grossAnnualized" class="text-xs text-slate-500 mt-1">≈ £0/yr annualised</p>
           </div>
 
           <div id="deductionsCard" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
-            <p class="text-xs font-medium text-slate-400">Est. Tax &amp; NI Deductions</p>
+            <p class="text-xs font-medium text-slate-400">Total Deductions</p>
             <p id="totalDeductionsAmount" class="text-2xl font-bold text-rose-400 mt-1 tabular-nums">-£0.00</p>
-            <p id="deductionsSplit" class="text-xs text-slate-500 mt-1">Tax: £0.00 • NI: £0.00</p>
+            <p id="deductionsSplit" class="text-xs text-slate-500 mt-1">Tax: £0.00 • NI: £0.00 • Pension: £0.00 • Loan: £0.00</p>
           </div>
         </div>
 
@@ -359,7 +397,7 @@
   <footer class="w-full border-t border-slate-900 bg-slate-950/80 mt-8">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
       <p class="text-xs text-slate-500 max-w-xl leading-relaxed">
-        <strong class="text-slate-400">Disclaimer:</strong> Tax &amp; National Insurance figures are rough estimates based on the standard £12,570 personal allowance, 20% basic rate tax, and 8% employee NI (2026/27). Actual payslips may vary due to tax codes, pensions, student loans, Scottish rates, or higher-rate bands.
+        <strong class="text-slate-400">Disclaimer:</strong> Tax, NI, pension, and student loan figures are rough estimates based on the standard £12,570 personal allowance, 20% basic rate tax, and 8% employee NI (2026/27). Actual payslips may vary due to tax codes, relief-at-source vs net-pay pensions, student loan thresholds, Scottish rates, or higher-rate bands.
       </p>
 
       <a
@@ -381,6 +419,14 @@
       const PERSONAL_ALLOWANCE_YEARLY = 12570;
       const BASIC_TAX_RATE = 0.20;
       const EMPLOYEE_NI_RATE = 0.08;
+
+      const STUDENT_LOAN_PLANS = {
+        none: { thresholdYearly: Infinity, rate: 0, label: 'None' },
+        plan2: { thresholdYearly: 28470, rate: 0.09, label: 'Plan 2' },
+        plan4: { thresholdYearly: 32745, rate: 0.09, label: 'Plan 4' },
+        plan5: { thresholdYearly: 25000, rate: 0.09, label: 'Plan 5' },
+        postgrad: { thresholdYearly: 21000, rate: 0.06, label: 'Postgrad' },
+      };
 
       const PERIODS_PER_YEAR = {
         weekly: 52,
@@ -404,6 +450,8 @@
       const overtimeHoursEl = document.getElementById('overtimeHours');
       const customMultiplierWrapper = document.getElementById('customMultiplierWrapper');
       const customMultiplierEl = document.getElementById('customMultiplier');
+      const pensionPctEl = document.getElementById('pensionPct');
+      const studentLoanPlanEl = document.getElementById('studentLoanPlan');
       const estimateTaxToggleEl = document.getElementById('estimateTaxToggle');
       const multButtons = document.querySelectorAll('.mult-btn');
       const resetBtn = document.getElementById('resetBtn');
@@ -450,9 +498,10 @@
         maximumFractionDigits: 0,
       });
 
-      function parseNum(el) {
+      function parseNum(el, maxVal = Infinity) {
         const val = parseFloat(el.value);
-        return Number.isFinite(val) && val >= 0 ? val : 0;
+        if (!Number.isFinite(val) || val < 0) return 0;
+        return Math.min(val, maxVal);
       }
 
       function getActiveMultiplier() {
@@ -492,6 +541,9 @@
         const regHours = parseNum(regularHoursEl);
         const otHours = parseNum(overtimeHoursEl);
         const otMult = getActiveMultiplier();
+        const pensionPct = parseNum(pensionPctEl, 100);
+        const loanPlanKey = studentLoanPlanEl.value;
+        const loanPlan = STUDENT_LOAN_PLANS[loanPlanKey] || STUDENT_LOAN_PLANS.none;
         const estimateTax = estimateTaxToggleEl.checked;
 
         const totalHours = regHours + otHours;
@@ -500,6 +552,10 @@
         const bonusPay = totalHours * bonusRate;
         const grossPay = regularPay + overtimePay + bonusPay;
 
+        // Pension contribution (rough net-pay arrangement deduction before income tax)
+        const pensionDeduction = grossPay * (pensionPct / 100);
+        const taxableGrossPay = Math.max(0, grossPay - pensionDeduction);
+
         // Rough UK Tax & NI calculation on periodised personal allowance
         const annualizedGross = grossPay * periods;
         let tax = 0;
@@ -507,12 +563,22 @@
 
         if (estimateTax && grossPay > 0) {
           const allowancePerPeriod = PERSONAL_ALLOWANCE_YEARLY / periods;
-          const taxable = Math.max(0, grossPay - allowancePerPeriod);
-          tax = taxable * BASIC_TAX_RATE;
-          ni = taxable * EMPLOYEE_NI_RATE;
+          const taxableIncome = Math.max(0, taxableGrossPay - allowancePerPeriod);
+          tax = taxableIncome * BASIC_TAX_RATE;
+
+          const niableIncome = Math.max(0, grossPay - allowancePerPeriod);
+          ni = niableIncome * EMPLOYEE_NI_RATE;
         }
 
-        const totalDeductions = tax + ni;
+        // Student loan repayment (calculated on gross pay above periodised threshold)
+        let studentLoanDeduction = 0;
+        if (loanPlan.rate > 0 && grossPay > 0) {
+          const loanThresholdPerPeriod = loanPlan.thresholdYearly / periods;
+          const loanablePay = Math.max(0, grossPay - loanThresholdPerPeriod);
+          studentLoanDeduction = loanablePay * loanPlan.rate;
+        }
+
+        const totalDeductions = tax + ni + pensionDeduction + studentLoanDeduction;
         const takeHome = Math.max(0, grossPay - totalDeductions);
         const effectiveRate = totalHours > 0 ? takeHome / totalHours : 0;
 
@@ -522,24 +588,23 @@
         const bonPct = grossPay > 0 ? (bonusPay / grossPay) * 100 : 0;
 
         // Update DOM
-        takeHomeLabelEl.textContent = estimateTax
-          ? `Estimated Take-Home Pay (${freqLabel})`
-          : `Gross Pay (${freqLabel})`;
+        takeHomeLabelEl.textContent = `Estimated Take-Home Pay (${freqLabel})`;
         takeHomeAmountEl.textContent = gbp.format(takeHome);
         totalHoursBadgeEl.textContent = `${totalHours % 1 === 0 ? totalHours : totalHours.toFixed(2)} hrs`;
-        effectiveRateNoteEl.textContent = `Effective hourly ${estimateTax ? 'take-home' : 'rate'}: ${gbp.format(effectiveRate)}/hr`;
+        effectiveRateNoteEl.textContent = `Effective hourly take-home: ${gbp.format(effectiveRate)}/hr`;
 
         grossPayAmountEl.textContent = gbp.format(grossPay);
         grossAnnualizedEl.textContent = `≈ ${gbpWhole.format(annualizedGross)}/yr annualised`;
 
-        if (estimateTax) {
+        const hasAnyDeduction = estimateTax || pensionDeduction > 0 || studentLoanDeduction > 0;
+        if (hasAnyDeduction) {
           deductionsCardEl.classList.remove('opacity-50');
           totalDeductionsAmountEl.textContent = `-${gbp.format(totalDeductions)}`;
-          deductionsSplitEl.textContent = `Tax: ${gbp.format(tax)} • NI: ${gbp.format(ni)}`;
+          deductionsSplitEl.textContent = `Tax: ${gbp.format(tax)} • NI: ${gbp.format(ni)} • Pension: ${gbp.format(pensionDeduction)} • Loan: ${gbp.format(studentLoanDeduction)}`;
         } else {
           deductionsCardEl.classList.add('opacity-50');
           totalDeductionsAmountEl.textContent = '£0.00';
-          deductionsSplitEl.textContent = 'Tax & NI estimate turned off';
+          deductionsSplitEl.textContent = 'All deductions turned off';
         }
 
         barRegularEl.style.width = `${regPct}%`;
@@ -563,14 +628,18 @@
           `Overtime Hours: ${otHours} hrs @ ${otMult}x -> ${gbp.format(overtimePay)}`,
           ...(bonusRate > 0 ? [`Night/Weekend Bonus: +${gbp.format(bonusRate)}/hr -> ${gbp.format(bonusPay)}`] : []),
           `Gross Pay: ${gbp.format(grossPay)}`,
+          ...(pensionDeduction > 0 ? [`Pension (${pensionPct}%): -${gbp.format(pensionDeduction)}`] : []),
           ...(estimateTax
             ? [
                 `Est. Income Tax (20%): -${gbp.format(tax)}`,
                 `Est. Employee NI (8%): -${gbp.format(ni)}`,
-                `Est. Take-Home Pay: ${gbp.format(takeHome)}`,
-                `(Rough 2026/27 estimate using £12,570 allowance)`,
               ]
-            : [`Total Pay (Before Tax): ${gbp.format(grossPay)}`]),
+            : []),
+          ...(studentLoanDeduction > 0
+            ? [`Student Loan (${loanPlan.label}): -${gbp.format(studentLoanDeduction)}`]
+            : []),
+          `Est. Take-Home Pay: ${gbp.format(takeHome)}`,
+          `(Rough 2026/27 estimate using £12,570 allowance)`,
         ].join('\n');
       }
 
@@ -609,6 +678,8 @@
         regularHoursEl,
         overtimeHoursEl,
         customMultiplierEl,
+        pensionPctEl,
+        studentLoanPlanEl,
         estimateTaxToggleEl,
       ].forEach((el) => {
         el.addEventListener('input', calculate);
@@ -631,6 +702,8 @@
         overtimeHoursEl.value = '5';
         activeMultiplierMode = '1.5';
         customMultiplierEl.value = '1.75';
+        pensionPctEl.value = '5';
+        studentLoanPlanEl.value = 'none';
         estimateTaxToggleEl.checked = true;
         updateMultiplierUI();
         calculate();
